@@ -78,15 +78,18 @@ public final class TrackerRuleListStore {
       return nil
     }
 
+    NSLog("ROOKDIAG lookup begin")
     if let existing = try? await store.contentRuleList(forIdentifier: identifier) {
       cachedRuleLists[policy] = existing
       return existing
     }
 
+    NSLog("ROOKDIAG compile begin")
     let compiled = try await store.compileContentRuleList(
       forIdentifier: identifier,
       encodedContentRuleList: json
     )
+    NSLog("ROOKDIAG compile end")
     if let compiled {
       cachedRuleLists[policy] = compiled
     }

@@ -244,6 +244,7 @@ public final class PooledWebView: NSObject, WKNavigationDelegate, WKUIDelegate {
 
     let effectivePolicy: RemoteImagePolicy = allowRemoteImagesOverride ? .loadAll : policy
     let sanitizer = self.sanitizer
+    NSLog("ROOKDIAG sanitize begin")
     let sanitized = await Task.detached(priority: .userInitiated) {
       sanitizer.sanitize(
         rawHTML,
@@ -253,6 +254,7 @@ public final class PooledWebView: NSObject, WKNavigationDelegate, WKUIDelegate {
       )
     }.value
 
+    NSLog("ROOKDIAG sanitize end")
     guard !Task.isCancelled, generation == loadGeneration else {
       return sanitized
     }
@@ -270,11 +272,13 @@ public final class PooledWebView: NSObject, WKNavigationDelegate, WKUIDelegate {
       activeContentRuleListIdentifier = ruleList.identifier
     }
 
+    NSLog("ROOKDIAG rules end")
     guard generation == loadGeneration else {
       return sanitized
     }
 
     activeNavigation = webView.loadHTMLString(sanitized.html, baseURL: nil)
+    NSLog("ROOKDIAG load end")
     return sanitized
   }
 
@@ -321,7 +325,9 @@ public final class PooledWebView: NSObject, WKNavigationDelegate, WKUIDelegate {
 
     let dataStore = webView.configuration.websiteDataStore
     let types = WKWebsiteDataStore.allWebsiteDataTypes()
+    NSLog("ROOKDIAG purge begin")
     await dataStore.removeData(ofTypes: types, modifiedSince: .distantPast)
+    NSLog("ROOKDIAG purge end")
     if generation == loadGeneration {
       holdsContent = false
     }
